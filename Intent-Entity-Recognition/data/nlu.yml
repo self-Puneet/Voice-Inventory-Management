@@ -1,0 +1,192 @@
+version: '3.1'
+nlu:
+- intent: greet
+  examples: |
+    - hey
+    - hello
+    - hi
+    - hello there
+    - good morning
+    - good evening
+    - hey there
+    - good afternoon
+- intent: goodbye
+  examples: |
+    - bye
+    - goodbye
+    - see you later
+    - good night
+    - have a nice day
+    - bye bye
+- intent: affirm
+  examples: |
+    - yes
+    - y
+    - indeed
+    - of course
+    - that sounds good
+    - correct
+- intent: deny
+  examples: |
+    - no
+    - n
+    - never
+    - I don't think so
+    - no way
+    - not really
+- intent: update_inventory
+  examples: |
+    - took out [2](count) [strips](unit) [Metoprolol](medicine)
+    - minus [Domperidone](medicine) [10](count) [capsules](unit)
+    - minus [12](count) [units](unit) [Gliclazide](medicine)
+    - sold [15](count) [units](unit) [Telmisartan](medicine)
+    - minus [5](count) [units](unit) [Clopidogrel](medicine)
+    - took out [17](count) [capsules](unit) [Losartan](medicine)
+    - [14](count) [units](unit) of [Chymotrypsin](medicine) sold
+    - [12](count) [tablets](unit) [Serratiopeptidase](medicine) took out
+    - gave [18](count) [tablets](unit) [ORS](medicine)
+    - took out [4](count) [strips](unit) [Furosemide](medicine)
+    - gave [2](count) [capsules](unit) of [Ascoril](medicine)
+    - took out [7](count) [units](unit) [Voglibose](medicine)
+    - sold [4](count) [strips](unit) of [Metformin](medicine)
+    - removed [Levocetirizine](medicine) [1](count) [unit](unit)
+    - removed [Clarithromycin](medicine) [8](count) [tablets](unit)
+    - minus [20](count) [units](unit) [Voveran](medicine)
+    - gave [16](count) [capsules](unit) [Hydrocortisone](medicine)
+    - removed [3](count) [capsules](unit) [Losartan](medicine)
+    - minus [2](count) [strips](unit) [Telmisartan](medicine)
+    - sold [13](count) [tablets](unit) of [Voveran](medicine)
+    - [Diclofenac](medicine) [9](count) [capsules](unit) took out
+    - sold [7](count) [capsules](unit) of [Gliclazide](medicine)
+    - removed [Glimepiride](medicine) [8](count) [tablets](unit)
+    - cut [8](count) [units](unit) [Levofloxacin](medicine) from stock
+    - sold [2](count) [tablets](unit) [Loratadine](medicine)
+    - sold [6](count) [capsules](unit) [ORS](medicine)
+    - gave [Cefixime](medicine) [8](count) [capsules](unit)
+    - minus [12](count) [capsules](unit) of [Electral](medicine)
+    - removed [6](count) [tablets](unit) [Iron Supplement](medicine)
+    - gave [10](count) [tablets](unit) of [Crocin](medicine)
+    - gave [Doxycycline](medicine) [1](count) [strip](unit)
+    - removed [Disprin](medicine) [14](count) [strips](unit)
+    - removed [4](count) [tablets](unit) of [Griseofulvin](medicine)
+    - sold [Terbinafine](medicine) [3](count) [units](unit)
+    - sold [16](count) [units](unit) [Fexofenadine](medicine)
+    - minus [Amlodipine](medicine) [18](count) [tablets](unit)
+    - cut [4](count) [tablets](unit) from stock [Tramadol](medicine)
+    - gave [Loratadine](medicine) [20](count) [capsules](unit)
+    - [6](count) [strips](unit) of [Amoxicillin + Clavulanic Acid](medicine) took out
+    - sold [5](count) [strips](unit) [Metoprolol](medicine)
+    - minus [9](count) [units](unit) [Pioglitazone](medicine)
+    - [Gelusil](medicine) [15](count) [capsules](unit) removed
+    - minus [16](count) [units](unit) [Cefixime](medicine)
+    - gave [3](count) [units](unit) [Ondansetron](medicine)
+    - removed [2](count) [units](unit) [Gliclazide](medicine)
+    - removed [5](count) [strips](unit) of [Disprin](medicine)
+    - minus [2](count) [tablets](unit) [Loratadine](medicine)
+    - took out from stock [Ketoconazole](medicine) [3](count) [capsules](unit)
+    - minus [18](count) [units](unit) [Enalapril](medicine)
+    - sold [Combiflam](medicine) [9](count) [tablets](unit)
+- intent: get_stock
+  examples: |
+    - stock available [Clopidogrel](medicine) units
+    - check how many tablets of [Ibuprofen](medicine) left
+    - how much [Terbinafine](medicine) stock in capsules
+    - how many units [Sitagliptin](medicine) left in the shop
+    - how many units of [Ranitidine](medicine) still in stock
+    - how many [Terbinafine](medicine) strips available
+    - stock for [Metoprolol](medicine) capsules how many
+    - how many [Prednisolone](medicine) tablets left
+    - tablets of [Disprin](medicine) how many left
+    - how many strips [Hydrocortisone](medicine) left in stock
+    - how many tablets [Fexofenadine](medicine) left in total
+    - available tablets of [Vitamin C](medicine)
+    - how many [Ranitidine](medicine) tablets available in total
+    - stock check [Losartan](medicine) capsules
+    - how many tablets of [Fluconazole](medicine) available
+    - how many tablets [Cefixime](medicine) currently available
+    - how many [Levofloxacin](medicine) tablets available now
+    - how many [Paracetamol](medicine) tablets are left
+    - how many [Sitagliptin](medicine) tablets left in stock
+    - how many capsules of [Sitagliptin](medicine) available
+    - check available units for [Saridon](medicine)
+    - how many [Limcee](medicine) strips left
+    - how many [Methylprednisolone](medicine) strips left currently
+    - how many [Montelukast](medicine) tablets available in stock
+    - how many [Limcee](medicine) units left with us
+    - how many [Aceclofenac](medicine) capsules still left
+    - available strips of [Chymotrypsin](medicine)
+    - how many strips of [Ramipril](medicine) available now
+    - how many tablets [Loratadine](medicine) left in the pack
+    - available capsules for [Limcee](medicine)
+    - available stock of [Tramadol](medicine) capsules
+    - how many [Benadryl](medicine) capsules left over
+    - how many [Ofloxacin](medicine) strips left in pack
+    - how much stock for [Electral](medicine) units
+    - how many strips [Methylprednisolone](medicine) left with us
+    - how many units [Cefixime](medicine) left on the shelf
+    - stock check for [Rosuvastatin](medicine) strips
+    - how many [Etamsylate](medicine) capsules available in stock
+    - how many [Aspirin](medicine) strips left in the drawer
+    - how many units of [Paracetamol](medicine) are available
+    - how much [Glycopyrrolate](medicine) stock in units
+    - how many strips of [B-Complex](medicine) still left
+    - how much stock for [Liv 52](medicine) tablets
+    - how many [Pantoprazole](medicine) units are left
+    - how many [Ranitidine](medicine) units available now
+    - how many capsules [ORS](medicine) left in stock
+    - how many strips [Rabeprazole](medicine) available now
+    - how many capsules [Digene](medicine) still left
+    - available tablets for [Amoxicillin](medicine)
+    - how many [Digene](medicine) capsules left
+- intent: know_expiration
+  examples: |
+    - check expiry for [Rosuvastatin](medicine) strips
+    - how many strips [Dicyclomine](medicine) not expired
+    - how many non expired units of [Sitagliptin](medicine) left
+    - how many expired units [Furosemide](medicine) left behind
+    - check [Furosemide](medicine) tablets expiry
+    - is [Meftal Spas](medicine) capsule safe to sell
+    - check if [Gelusil](medicine) tablets are not expired
+    - how many [Meftal Spas](medicine) capsules not expired
+    - how many non expired tablets of [Phenylephrine](medicine) left
+    - how many tablets of [Ascoril](medicine) past their expiry
+    - how many [Diclofenac](medicine) capsules past expiry
+    - how many expired capsules [Diclofenac](medicine) left
+    - how many expired capsules [Clarithromycin](medicine) available
+    - how many [Fluconazole](medicine) capsules reaching expiry
+    - how many units [Iron Supplement](medicine) expiring today
+    - is the [Albendazole](medicine) unit safe to sell
+    - how many tablets of [Phenylephrine](medicine) nearing their expiry
+    - how many expired strips [Ondansetron](medicine) available
+    - how many [Pioglitazone](medicine) strips nearing expiry
+    - check [Azithromycin](medicine) capsule for expiry
+    - are [Nitrofurantoin](medicine) strips safe to sell
+    - check the [Moxifloxacin](medicine) strips for expiry
+    - is this [Fexofenadine](medicine) strip not expired
+    - check expiry of [Diclofenac](medicine) capsules
+    - is [Amoxicillin](medicine) strip safe to sell
+    - how many non expired tablets of [Chlorpheniramine Maleate](medicine) available
+    - how many units of [Pioglitazone](medicine) expiring soon
+    - how many expired units of [Vitamin C](medicine) left
+    - how many units of [Aceclofenac](medicine) nearing expiry
+    - are these [Gelusil](medicine) strips safe to sell
+    - how many units [Ascoril](medicine) near their expiry
+    - check the expiry of [Ascoril](medicine) tablets
+    - are these [Metoprolol](medicine) capsules safe to sell
+    - how many non expired [Ciprofloxacin](medicine) units left
+    - how many tablets of [Loperamide](medicine) are expired
+    - how many [Albendazole](medicine) tablets expiring this month
+    - how many units of [Salbutamol](medicine) past expiry
+    - how many expired strips of [Glimepiride](medicine) left
+    - is this [Ondansetron](medicine) unit safe to sell
+    - how many [Gelusil](medicine) units expired today
+    - how many units [Amlodipine](medicine) nearing their expiry
+    - how many strips [Itraconazole](medicine) expired today
+    - how many non expired capsules of [Clopidogrel](medicine) left
+    - how many strips [Diclofenac](medicine) expiring soon
+    - check if [Azithromycin](medicine) strips are safe to sell
+    - how many tablets [Moxifloxacin](medicine) reaching their expiry
+    - check expiry for [Rosuvastatin](medicine) units
+    - is the [Ibuprofen](medicine) tablet not expired
+    - is this [Atorvastatin](medicine) capsule safe to sell
+    - are these [Prednisolone](medicine) tablets safe to sell

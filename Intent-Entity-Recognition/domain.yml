@@ -1,0 +1,25 @@
+version: '3.1'
+intents:
+- greet
+- goodbye
+- affirm
+- deny
+- update_inventory
+- get_stock
+- know_expiration
+entities:
+- count
+- unit
+- medicine
+responses:
+  utter_greet:
+  - text: Hello! How can I help with inventory today?
+  utter_goodbye:
+  - text: Goodbye! Have a great day!
+  utter_affirm:
+  - text: Great!
+  utter_deny:
+  - text: Okay, no problem.
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true
