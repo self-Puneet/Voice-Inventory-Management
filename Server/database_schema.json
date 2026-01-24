@@ -1,0 +1,114 @@
+{
+  "database": "medical_inventory",
+  "tables": [
+    {
+      "name": "medicines",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "constraints": ["PRIMARY KEY", "AUTO_INCREMENT"],
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(255)",
+          "constraints": ["UNIQUE"],
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "constraints": ["DEFAULT CURRENT_TIMESTAMP"],
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_medicine_name",
+          "columns": ["name"],
+          "type": "UNIQUE"
+        }
+      ]
+    },
+    {
+      "name": "inventory",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "constraints": ["PRIMARY KEY", "AUTO_INCREMENT"],
+          "nullable": false
+        },
+        {
+          "name": "medicine_id",
+          "type": "INT",
+          "constraints": ["FOREIGN KEY REFERENCES medicines(id) ON DELETE CASCADE"],
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "ENUM('tablet', 'strip', 'capsule', 'unit')",
+          "constraints": [],
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "type": "INT",
+          "constraints": ["CHECK (quantity >= 0)"],
+          "nullable": false,
+          "default": 0
+        },
+        {
+          "name": "expiry_date",
+          "type": "DATE",
+          "constraints": [],
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "constraints": ["DEFAULT CURRENT_TIMESTAMP"],
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_medicine_id",
+          "columns": ["medicine_id"],
+          "type": "INDEX"
+        },
+        {
+          "name": "idx_expiry_date",
+          "columns": ["expiry_date"],
+          "type": "INDEX"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "medicine_id",
+          "references": {
+            "table": "medicines",
+            "column": "id"
+          },
+          "on_delete": "CASCADE",
+          "on_update": "CASCADE"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "type": "one-to-many",
+      "from": {
+        "table": "medicines",
+        "column": "id"
+      },
+      "to": {
+        "table": "inventory",
+        "column": "medicine_id"
+      },
+      "description": "One medicine can have multiple inventory entries with different units and expiry dates"
+    }
+  ]
+}
