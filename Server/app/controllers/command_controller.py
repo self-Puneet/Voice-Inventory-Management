@@ -9,6 +9,36 @@ logger = logging.getLogger(__name__)
 
 class CommandController:
     """Controller for processing natural language commands"""
+
+    @staticmethod
+    def _sanitize_intent(intent):
+        """Return a consistent intent payload."""
+        return {
+            'name': intent.get('name', ''),
+            'confidence': float(intent.get('confidence', 0.0) or 0.0)
+        }
+
+    @staticmethod
+    def _sanitize_entities(entities):
+        """Return lightweight entity payload for frontend display."""
+        sanitized = []
+        for entity in entities:
+            sanitized.append({
+                'entity': entity.get('entity', ''),
+                'value': entity.get('value', ''),
+                'confidence': float(entity.get('confidence', 0.0) or 0.0)
+            })
+        return sanitized
+
+    @staticmethod
+    def _with_nlu(payload, intent, entities):
+        """Attach normalized intent and entities to any response payload."""
+        response_payload = {
+            'intent': CommandController._sanitize_intent(intent),
+            'entities': CommandController._sanitize_entities(entities)
+        }
+        response_payload.update(payload)
+        return response_payload
     
     @staticmethod
     def process_command():
@@ -31,20 +61,21 @@ class CommandController:
                 logger.error(f"NLU service error: {error}")
                 return jsonify({'error': error}), 500
             
-            intent_name = result["intent"]["name"]
-            entities = result["entities"]
+            intent = result.get("intent", {})
+            intent_name = intent.get("name", "")
+            entities = result.get("entities", [])
             
             # Extract medicine entity
             medicine_entity = next((e for e in entities if e["entity"] == "medicine"), None)
             
             if not medicine_entity:
                 logger.warning("No medicine entity found in command")
-                return jsonify({
+                return jsonify(CommandController._with_nlu({
                     'error': 'No medicine mentioned in the command',
+                    'message': 'Medicine is not available in the database because no medicine entity was detected in your command.',
                     'voice': True,
-                    'intent': intent_name,
-                    'entities': entities
-                }), 400
+                    'medicine_available': False
+                }, intent, entities)), 400
             
             # Resolve medicine using fuzzy matching
             medicine, confidence = MedicineResolver.resolve_with_confidence(medicine_entity["value"])
@@ -54,54 +85,61 @@ class CommandController:
             
             if not medicine:
                 logger.warning(f"Medicine not found: '{medicine_entity['value']}', confidence: {confidence}")
-                return jsonify({
+                return jsonify(CommandController._with_nlu({
                     'message': f"Sorry, I couldn't find any medicine matching '{medicine_entity['value']}' in the database. Please check the name and try again.",
                     'voice': True,
-                    'confidence': confidence,
-                    'intent': intent_name,
-                    'entities': entities
-                }), 404
+                    'medicine_available': False,
+                    'requested_medicine': medicine_entity['value'],
+                    'resolver_confidence': confidence
+                }, intent, entities)), 404
             
             # Handle different intents
             if intent_name == "update_inventory":
-                return CommandController._handle_update_inventory(text, entities, medicine)
+                return CommandController._handle_update_inventory(intent, text, entities, medicine_entity["value"], medicine)
             
             elif intent_name == "get_stock":
-                return CommandController._handle_get_stock(medicine)
+                return CommandController._handle_get_stock(intent, entities, medicine_entity["value"], medicine)
             
             elif intent_name == "know_expiration":
-                return CommandController._handle_know_expiration(medicine)
+                return CommandController._handle_know_expiration(intent, entities, medicine_entity["value"], medicine)
             
             else:
                 logger.warning(f"Unknown intent: {intent_name}")
-                return jsonify({
+                return jsonify(CommandController._with_nlu({
                     'message': f"I understood you want to {intent_name}, but I don't know how to handle that yet.",
                     'voice': True,
-                    'intent': intent_name,
-                    'medicine': medicine.to_dict()
-                }), 200
+                    'medicine_available': True,
+                    'requested_medicine': medicine_entity['value'],
+                    'resolved_medicine': medicine.name
+                }, intent, entities)), 200
             
         except KeyError as e:
             return jsonify({'error': str(e)}), 500
     
     @staticmethod
-    def _handle_update_inventory(text, entities, medicine):
+    def _handle_update_inventory(intent, text, entities, requested_medicine, medicine):
         """Handle update_inventory intent"""
         # Extract count and unit
         count_entity = next((e for e in entities if e["entity"] == "count"), None)
         unit_entity = next((e for e in entities if e["entity"] == "unit"), None)
         
         if not count_entity:
-            return jsonify({
+            return jsonify(CommandController._with_nlu({
                 'message': 'Please specify the quantity.',
-                'voice': True
-            }), 400
+                'voice': True,
+                'medicine_available': True,
+                'requested_medicine': requested_medicine,
+                'resolved_medicine': medicine.name
+            }, intent, entities)), 400
         
         if not unit_entity:
-            return jsonify({
+            return jsonify(CommandController._with_nlu({
                 'message': 'Please specify the unit (tablet, strip, capsule, or unit).',
-                'voice': True
-            }), 400
+                'voice': True,
+                'medicine_available': True,
+                'requested_medicine': requested_medicine,
+                'resolved_medicine': medicine.name
+            }, intent, entities)), 400
         
         try:
             count = int(count_entity["value"])
@@ -113,29 +151,32 @@ class CommandController:
         # Generate confirmation message
         message = f"Are you talking about {medicine.name}, giving {count} {unit}{'s' if count != 1 else ''}?"
         
-        return jsonify({
+        return jsonify(CommandController._with_nlu({
             'message': message,
             'voice': True,
-            'intent': 'update_inventory',
-            'medicine': medicine.to_dict(),
+            'medicine_available': True,
+            'requested_medicine': requested_medicine,
+            'resolved_medicine': medicine.name,
             'count': count,
             'unit': unit,
             'requires_confirmation': True
-        }), 200
+        }, intent, entities)), 200
     
     @staticmethod
-    def _handle_get_stock(medicine):
+    def _handle_get_stock(intent, entities, requested_medicine, medicine):
         """Handle get_stock intent"""
         # Get all inventory items for this medicine
         inventory_items = InventoryService.get_inventory_by_medicine(medicine.id)
         
         if not inventory_items:
-            return jsonify({
+            return jsonify(CommandController._with_nlu({
                 'message': f"There is no stock available for {medicine.name}.",
                 'voice': True,
-                'medicine': medicine.to_dict(),
+                'medicine_available': True,
+                'requested_medicine': requested_medicine,
+                'resolved_medicine': medicine.name,
                 'stock': []
-            }), 200
+            }, intent, entities)), 200
         
         # Build detailed stock message
         stock_details = []
@@ -166,25 +207,30 @@ class CommandController:
         
         message = f"Stock information for {medicine.name}: " + ". ".join(batch_messages) + "."
         
-        return jsonify({
+        return jsonify(CommandController._with_nlu({
             'message': message,
             'voice': True,
+            'medicine_available': True,
+            'requested_medicine': requested_medicine,
+            'resolved_medicine': medicine.name,
             'total_by_unit': total_quantity
-        }), 200
+        }, intent, entities)), 200
     
     @staticmethod
-    def _handle_know_expiration(medicine):
+    def _handle_know_expiration(intent, entities, requested_medicine, medicine):
         """Handle know_expiration intent"""
         # Get all inventory items for this medicine
         inventory_items = InventoryService.get_inventory_by_medicine(medicine.id)
         
         if not inventory_items:
-            return jsonify({
+            return jsonify(CommandController._with_nlu({
                 'message': f"There is no inventory information available for {medicine.name}.",
                 'voice': True,
-                'medicine': medicine.to_dict(),
+                'medicine_available': True,
+                'requested_medicine': requested_medicine,
+                'resolved_medicine': medicine.name,
                 'expiration_info': []
-            }), 200
+            }, intent, entities)), 200
         
         # Build expiration info
         expiration_details = []
@@ -238,10 +284,12 @@ class CommandController:
         
         message = summary + ". ".join(batch_messages) + "."
         
-        return jsonify({
+        return jsonify(CommandController._with_nlu({
             'message': message,
             'voice': True,
-            'medicine': medicine.to_dict(),
+            'medicine_available': True,
+            'requested_medicine': requested_medicine,
+            'resolved_medicine': medicine.name,
             'expiration_info': expiration_details,
             'summary': {
                 'total_batches': len(inventory_items),
@@ -249,7 +297,7 @@ class CommandController:
                 'expiring_soon': expiring_soon_count,
                 'valid': len(inventory_items) - expired_count - expiring_soon_count
             }
-        }), 200
+        }, intent, entities)), 200
     
     @staticmethod
     def get_model_info():

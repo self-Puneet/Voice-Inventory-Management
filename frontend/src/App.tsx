@@ -1,42 +1,26 @@
 import { useState } from 'react';
 import './App.css';
 
-interface Medicine {
-  id: number;
+interface Intent {
   name: string;
-  created_at: string;
+  confidence: number;
 }
 
-interface ExpirationInfo {
-  batch_id: string;
-  unit: string;
-  quantity: number;
-  expiry_date: string;
-  days_until_expiry: number;
-  status: string;
-  purchase_date: string;
+interface Entity {
+  entity: string;
+  value: string;
+  confidence?: number;
 }
 
 interface ApiResponse {
+  intent?: Intent;
+  entities?: Entity[];
+  medicine_available?: boolean;
+  requested_medicine?: string;
+  resolved_medicine?: string;
   message?: string;
   voice?: boolean;
-  intent?: string;
-  medicine?: Medicine;
-  count?: number | string;
-  unit?: string;
-  requires_confirmation?: boolean;
-  total_by_unit?: Record<string, number>;
-  stock?: any[];
-  expiration_info?: ExpirationInfo[];
-  summary?: {
-    total_batches: number;
-    expired: number;
-    expiring_soon: number;
-    valid: number;
-  };
   error?: string;
-  confidence?: number;
-  entities?: any[];
 }
 
 function App() {
@@ -87,38 +71,20 @@ function App() {
     return 'error';
   };
 
-  const getExpiryStatusColor = (status: string) => {
-    switch (status) {
-      case 'expired':
-        return '#e74c3c';
-      case 'expiring_soon':
-        return '#f39c12';
-      case 'valid':
-        return '#27ae60';
-      default:
-        return '#95a5a6';
-    }
-  };
-
   const renderResponse = () => {
     if (!response) return null;
+
+    const intentName = response.intent?.name || 'Not detected';
+    const confidence = response.intent?.confidence ?? 0;
+    const confidencePercent = (confidence * 100).toFixed(1);
+    const entities = response.entities || [];
+    const medicineNotAvailable = response.medicine_available === false;
 
     return (
       <div className="response-container">
         <div className={`status-badge ${getStatusColor(statusCode)}`}>
           {statusCode ? `Status: ${statusCode}` : 'Network Error'}
         </div>
-
-        {/* Main Message */}
-        {response.message && (
-          <div className="response-section">
-            <h3>Response Message</h3>
-            <div className="message-box">
-              {response.message}
-              {response.voice && <span className="voice-indicator">🔊 Voice</span>}
-            </div>
-          </div>
-        )}
 
         {/* Error Message */}
         {response.error && (
@@ -129,165 +95,40 @@ function App() {
         )}
 
         {/* Intent Information */}
-        {response.intent && (
-          <div className="response-section">
-            <h3>Detected Intent</h3>
-            <div className="info-box intent-badge">{response.intent}</div>
+        <div className="response-section">
+          <h3>Detected Intent</h3>
+          <div className="intent-summary">
+            <div className="info-box intent-badge">{intentName}</div>
+            <div className="confidence-text">Confidence: {confidencePercent}%</div>
           </div>
-        )}
+        </div>
 
-        {/* Medicine Information */}
-        {response.medicine && (
-          <div className="response-section">
-            <h3>Medicine Details</h3>
-            <div className="medicine-card">
-              <div className="medicine-row">
-                <span className="label">ID:</span>
-                <span className="value">{response.medicine.id}</span>
-              </div>
-              <div className="medicine-row">
-                <span className="label">Name:</span>
-                <span className="value">{response.medicine.name}</span>
-              </div>
-              <div className="medicine-row">
-                <span className="label">Created:</span>
-                <span className="value">{new Date(response.medicine.created_at).toLocaleString()}</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Update Inventory Details */}
-        {response.intent === 'update_inventory' && response.count !== undefined && (
-          <div className="response-section">
-            <h3>Inventory Update Details</h3>
-            <div className="inventory-update-card">
-              <div className="update-row">
-                <span className="label">Quantity:</span>
-                <span className="value highlight">{response.count} {response.unit}</span>
-              </div>
-              {response.requires_confirmation && (
-                <div className="confirmation-badge">⚠️ Requires Confirmation</div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Stock Information */}
-        {response.total_by_unit && (
-          <div className="response-section">
-            <h3>Stock Summary</h3>
-            <div className="stock-summary">
-              {Object.entries(response.total_by_unit).map(([unit, quantity]) => (
-                <div key={unit} className="stock-item">
-                  <span className="stock-unit">{unit}</span>
-                  <span className="stock-quantity">{quantity}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Expiration Information */}
-        {response.expiration_info && response.expiration_info.length > 0 && (
-          <div className="response-section">
-            <h3>Expiration Details</h3>
-            
-            {response.summary && (
-              <div className="expiry-summary">
-                <div className="summary-item">
-                  <span className="summary-label">Total Batches:</span>
-                  <span className="summary-value">{response.summary.total_batches}</span>
-                </div>
-                <div className="summary-item expired">
-                  <span className="summary-label">Expired:</span>
-                  <span className="summary-value">{response.summary.expired}</span>
-                </div>
-                <div className="summary-item expiring">
-                  <span className="summary-label">Expiring Soon:</span>
-                  <span className="summary-value">{response.summary.expiring_soon}</span>
-                </div>
-                <div className="summary-item valid">
-                  <span className="summary-label">Valid:</span>
-                  <span className="summary-value">{response.summary.valid}</span>
-                </div>
-              </div>
-            )}
-
-            <div className="expiry-table">
-              <div className="table-header">
-                <span>Batch ID</span>
-                <span>Quantity</span>
-                <span>Expiry Date</span>
-                <span>Days</span>
-                <span>Status</span>
-              </div>
-              {response.expiration_info.map((item, index) => (
-                <div key={index} className="table-row">
-                  <span className="batch-id">{item.batch_id}</span>
-                  <span>{item.quantity} {item.unit}</span>
-                  <span>{new Date(item.expiry_date).toLocaleDateString()}</span>
-                  <span className={item.days_until_expiry < 0 ? 'negative' : ''}>
-                    {item.days_until_expiry > 0 ? '+' : ''}{item.days_until_expiry}
-                  </span>
-                  <span 
-                    className="status-badge-small"
-                    style={{ backgroundColor: getExpiryStatusColor(item.status) }}
-                  >
-                    {item.status.replace('_', ' ')}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Confidence Score (when medicine not found) */}
-        {response.confidence !== undefined && (
-          <div className="response-section">
-            <h3>Confidence Score</h3>
-            <div className="confidence-box">
-              <div className="confidence-bar">
-                <div 
-                  className="confidence-fill" 
-                  style={{ 
-                    width: `${response.confidence * 100}%`,
-                    backgroundColor: response.confidence >= 0.85 ? '#27ae60' : '#e74c3c'
-                  }}
-                />
-              </div>
-              <span className="confidence-text">{(response.confidence * 100).toFixed(1)}%</span>
-              {response.confidence < 0.85 && (
-                <div className="confidence-note">Below threshold (85%)</div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Entities (for debugging) */}
-        {response.entities && response.entities.length > 0 && (
-          <div className="response-section">
-            <h3>Detected Entities</h3>
+        {/* Entities */}
+        <div className="response-section">
+          <h3>Detected Entities</h3>
+          {entities.length > 0 ? (
             <div className="entities-list">
-              {response.entities.map((entity, index) => (
-                <div key={index} className="entity-item">
+              {entities.map((entity, index) => (
+                <div key={`${entity.entity}-${index}`} className="entity-item">
                   <span className="entity-name">{entity.entity}:</span>
                   <span className="entity-value">{entity.value}</span>
                 </div>
               ))}
             </div>
+          ) : (
+            <div className="info-box">No entities detected.</div>
+          )}
+        </div>
+
+        {/* Medicine availability message */}
+        {medicineNotAvailable && (
+          <div className="response-section">
+            <h3>Medicine Status</h3>
+            <div className="message-box">
+              {response.message || 'The requested medicine is not available in the database.'}
+            </div>
           </div>
         )}
-
-        {/* Raw JSON Response */}
-        <div className="response-section">
-          <h3>Raw JSON Response</h3>
-          <textarea 
-            className="json-response"
-            value={JSON.stringify(response, null, 2)}
-            readOnly
-          />
-        </div>
       </div>
     );
   };

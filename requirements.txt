@@ -1,3 +1,8 @@
+# Common dependencies for the full project
+# - Server (Flask API)
+# - Intent-Entity-Recognition (Rasa NLU + data generation)
+
+# Flask backend
 Flask==3.0.0
 Flask-SQLAlchemy==3.1.1
 Flask-Migrate==4.0.5
@@ -8,3 +13,7 @@ cryptography==41.0.7
 requests==2.31.0
 Flask-CORS==4.0.0
 rapidfuzz==3.5.2
+
+# # NLU stack
+# rasa>=3.0,<4.0
+# PyYAML>=6.0,<7.0
